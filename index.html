@@ -1,698 +1,591 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Опрос сотрудников</title>
-<style>
-  :root {
-    --primary: #4f46e5;
-    --primary-dark: #4338ca;
-    --primary-light: #eef2ff;
-    --text: #1f2937;
-    --text-muted: #6b7280;
-    --border: #e5e7eb;
-    --bg: #f9fafb;
-    --success: #10b981;
-    --error: #ef4444;
-    --radius: 12px;
-  }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Опрос сотрудников</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: linear-gradient(135deg, #eef2ff 0%, #f9fafb 100%);
-    color: var(--text);
-    min-height: 100vh;
-    padding: 20px;
-    line-height: 1.5;
-  }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
 
-  .container {
-    max-width: 720px;
-    margin: 40px auto;
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
-    overflow: hidden;
-  }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
 
-  .header {
-    padding: 32px 40px 24px;
-    border-bottom: 1px solid var(--border);
-  }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
 
-  .header h1 {
-    font-size: 26px;
-    margin-bottom: 8px;
-    color: var(--text);
-  }
+        .section {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
 
-  .header p {
-    color: var(--text-muted);
-    font-size: 15px;
-  }
+        .section-title {
+            color: #333;
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
 
-  .progress-wrap {
-    padding: 20px 40px 0;
-  }
+        .form-group {
+            margin-bottom: 20px;
+        }
 
-  .progress-info {
-    display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-bottom: 8px;
-  }
+        label {
+            display: block;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
 
-  .progress-bar {
-    height: 6px;
-    background: var(--border);
-    border-radius: 3px;
-    overflow: hidden;
-  }
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
 
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--primary), #8b5cf6);
-    width: 25%;
-    transition: width 0.4s ease;
-  }
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
 
-  .step {
-    display: none;
-    padding: 32px 40px;
-    animation: fadeIn 0.4s ease;
-  }
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
 
-  .step.active { display: block; }
+        .checkbox-group,
+        .radio-group {
+            display: grid;
+            gap: 10px;
+        }
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+        .checkbox-item,
+        .radio-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
 
-  .step-title {
-    font-size: 20px;
-    margin-bottom: 6px;
-  }
+        .checkbox-item:hover,
+        .radio-item:hover {
+            background: #f0f0f0;
+        }
 
-  .step-subtitle {
-    color: var(--text-muted);
-    font-size: 14px;
-    margin-bottom: 28px;
-  }
+        input[type="checkbox"],
+        input[type="radio"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
 
-  .field { margin-bottom: 24px; }
+        .rating {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
 
-  .field label, .field > .label {
-    display: block;
-    font-weight: 600;
-    margin-bottom: 10px;
-    font-size: 15px;
-  }
+        .rating-item {
+            position: relative;
+        }
 
-  .required::after {
-    content: " *";
-    color: var(--error);
-  }
+        .rating-item input {
+            display: none;
+        }
 
-  input[type="text"], input[type="number"], select, textarea {
-    width: 100%;
-    padding: 11px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    font-size: 15px;
-    font-family: inherit;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    background: #fff;
-  }
+        .rating-item label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            margin: 0;
+        }
 
-  input:focus, select:focus, textarea:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px var(--primary-light);
-  }
+        .rating-item label:hover {
+            border-color: #667eea;
+            background: #f0f0f0;
+        }
 
-  textarea { resize: vertical; min-height: 90px; }
+        .rating-item input:checked + label {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
 
-  .row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
 
-  .checkbox-group, .radio-group {
-    display: grid;
-    gap: 10px;
-  }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
 
-  .checkbox-group.grid-2 {
-    grid-template-columns: 1fr 1fr;
-  }
+        .submit-btn:active {
+            transform: translateY(0);
+        }
 
-  .option {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 12px 14px;
-    border: 1.5px solid var(--border);
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.2s;
-    background: #fff;
-  }
+        .info-text {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            color: #856404;
+        }
 
-  .option:hover {
-    border-color: var(--primary);
-    background: var(--primary-light);
-  }
-
-  .option input { margin-top: 3px; cursor: pointer; accent-color: var(--primary); }
-
-  .option.selected {
-    border-color: var(--primary);
-    background: var(--primary-light);
-  }
-
-  .option-text { font-size: 14px; }
-
-  .scale {
-    display: flex;
-    justify-content: space-between;
-    gap: 6px;
-    margin-top: 4px;
-  }
-
-  .scale-btn {
-    flex: 1;
-    padding: 12px 0;
-    border: 1.5px solid var(--border);
-    background: #fff;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 15px;
-    transition: all 0.2s;
-  }
-
-  .scale-btn:hover { border-color: var(--primary); }
-
-  .scale-btn.selected {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-  }
-
-  .scale-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-top: 6px;
-  }
-
-  .actions {
-    display: flex;
-    justify-content: space-between;
-    padding: 20px 40px 32px;
-    border-top: 1px solid var(--border);
-    background: #fafafa;
-  }
-
-  .btn {
-    padding: 12px 28px;
-    border-radius: 8px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s;
-    font-family: inherit;
-  }
-
-  .btn-primary {
-    background: var(--primary);
-    color: #fff;
-  }
-
-  .btn-primary:hover { background: var(--primary-dark); }
-
-  .btn-secondary {
-    background: #fff;
-    color: var(--text);
-    border: 1.5px solid var(--border);
-  }
-
-  .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
-
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-  .error-msg {
-    color: var(--error);
-    font-size: 13px;
-    margin-top: 6px;
-    display: none;
-  }
-
-  .error-msg.show { display: block; }
-
-  .thank-you {
-    text-align: center;
-    padding: 60px 40px;
-  }
-
-  .thank-you-icon {
-    width: 80px;
-    height: 80px;
-    background: var(--success);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 24px;
-    color: #fff;
-    font-size: 40px;
-  }
-
-  .thank-you h2 { font-size: 24px; margin-bottom: 12px; }
-  .thank-you p { color: var(--text-muted); margin-bottom: 24px; }
-
-  .result-preview {
-    text-align: left;
-    background: #f3f4f6;
-    padding: 16px;
-    border-radius: 8px;
-    font-family: monospace;
-    font-size: 12px;
-    max-height: 300px;
-    overflow-y: auto;
-    margin-top: 20px;
-  }
-
-  @media (max-width: 600px) {
-    .container { margin: 0; border-radius: 0; }
-    .header, .step, .actions, .progress-wrap { padding-left: 20px; padding-right: 20px; }
-    .row, .checkbox-group.grid-2 { grid-template-columns: 1fr; }
-    .scale-btn { padding: 10px 0; font-size: 14px; }
-  }
-</style>
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .rating-item label {
+                width: 40px;
+                height: 40px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
 </head>
 <body>
+    <div class="container">
+        <h1>📊 Опрос сотрудников</h1>
+        <p class="subtitle">Ваше мнение важно для нас!</p>
 
-<div class="container">
-  <div class="header">
-    <h1>Опрос сотрудников</h1>
-    <p>Помогите нам сделать компанию лучше. Опрос анонимный, занимает ~5 минут.</p>
-  </div>
+        <div class="info-text">
+            <strong>ℹ️ Информация:</strong> После заполнения формы откроется ваш почтовый клиент с готовым письмом. Просто нажмите "Отправить".
+        </div>
 
-  <div class="progress-wrap">
-    <div class="progress-info">
-      <span id="stepLabel">Шаг 1 из 4</span>
-      <span id="percentLabel">25%</span>
+        <form id="surveyForm">
+            <!-- Секция 1: Личная информация -->
+            <div class="section">
+                <h2 class="section-title">👤 Информация о сотруднике</h2>
+                
+                <div class="form-group">
+                    <label for="name">Имя и фамилия:</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Отдел:</label>
+                    <input type="text" id="department" name="department" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="position">Должность:</label>
+                    <input type="text" id="position" name="position" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="experience">Стаж работы в компании:</label>
+                    <select id="experience" name="experience" required>
+                        <option value="">Выберите...</option>
+                        <option value="Менее 1 года">Менее 1 года</option>
+                        <option value="1-3 года">1-3 года</option>
+                        <option value="3-5 лет">3-5 лет</option>
+                        <option value="5-10 лет">5-10 лет</option>
+                        <option value="Более 10 лет">Более 10 лет</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Секция 2: Что нравится в компании -->
+            <div class="section">
+                <h2 class="section-title">✅ Что вам нравится в компании?</h2>
+                
+                <div class="form-group">
+                    <label>Выберите все подходящие варианты:</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="likes" value="Коллектив и атмосфера">
+                            Коллектив и атмосфера
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="likes" value="Заработная плата">
+                            Заработная плата
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="likes" value="Возможности для развития">
+                            Возможности для развития
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="likes" value="Социальный пакет">
+                            Социальный пакет
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="likes" value="График работы">
+                            График работы
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="likes" value="Руководство">
+                            Руководство
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="likes" value="Корпоративная культура">
+                            Корпоративная культура
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="likes" value="Условия труда">
+                            Условия труда
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="likes_other">Что еще вам нравится? (дополнительно):</label>
+                    <textarea id="likes_other" name="likes_other" placeholder="Расскажите подробнее..."></textarea>
+                </div>
+            </div>
+
+            <!-- Секция 3: Зоны для улучшения -->
+            <div class="section">
+                <h2 class="section-title">🔧 Что нужно улучшить?</h2>
+                
+                <div class="form-group">
+                    <label>Выберите направления для улучшения:</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="improvements" value="Коммуникация между отделами">
+                            Коммуникация между отделами
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="improvements" value="Обучение и развитие">
+                            Обучение и развитие
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="improvements" value="Система мотивации">
+                            Система мотивации
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="improvements" value="Рабочие процессы">
+                            Рабочие процессы
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="improvements" value="Техническое оснащение">
+                            Техническое оснащение
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="improvements" value="Корпоративные мероприятия">
+                            Корпоративные мероприятия
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="improvements" value="Обратная связь от руководства">
+                            Обратная связь от руководства
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="improvements_detail">Опишите подробнее, что нужно улучшить:</label>
+                    <textarea id="improvements_detail" name="improvements_detail" placeholder="Ваши предложения..."></textarea>
+                </div>
+            </div>
+
+            <!-- Секция 4: Оценка аспектов работы -->
+            <div class="section">
+                <h2 class="section-title">⭐ Оцените следующие аспекты (1-10)</h2>
+                
+                <div class="form-group">
+                    <label>Удовлетворенность работой:</label>
+                    <div class="rating">
+                        <div class="rating-item">
+                            <input type="radio" id="job1" name="job_satisfaction" value="1">
+                            <label for="job1">1</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="job2" name="job_satisfaction" value="2">
+                            <label for="job2">2</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="job3" name="job_satisfaction" value="3">
+                            <label for="job3">3</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="job4" name="job_satisfaction" value="4">
+                            <label for="job4">4</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="job5" name="job_satisfaction" value="5">
+                            <label for="job5">5</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="job6" name="job_satisfaction" value="6">
+                            <label for="job6">6</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="job7" name="job_satisfaction" value="7">
+                            <label for="job7">7</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="job8" name="job_satisfaction" value="8">
+                            <label for="job8">8</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="job9" name="job_satisfaction" value="9">
+                            <label for="job9">9</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="job10" name="job_satisfaction" value="10">
+                            <label for="job10">10</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Баланс работы и личной жизни:</label>
+                    <div class="rating">
+                        <div class="rating-item">
+                            <input type="radio" id="balance1" name="work_life_balance" value="1">
+                            <label for="balance1">1</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="balance2" name="work_life_balance" value="2">
+                            <label for="balance2">2</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="balance3" name="work_life_balance" value="3">
+                            <label for="balance3">3</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="balance4" name="work_life_balance" value="4">
+                            <label for="balance4">4</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="balance5" name="work_life_balance" value="5">
+                            <label for="balance5">5</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="balance6" name="work_life_balance" value="6">
+                            <label for="balance6">6</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="balance7" name="work_life_balance" value="7">
+                            <label for="balance7">7</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="balance8" name="work_life_balance" value="8">
+                            <label for="balance8">8</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="balance9" name="work_life_balance" value="9">
+                            <label for="balance9">9</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="balance10" name="work_life_balance" value="10">
+                            <label for="balance10">10</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Возможности карьерного роста:</label>
+                    <div class="rating">
+                        <div class="rating-item">
+                            <input type="radio" id="career1" name="career_growth" value="1">
+                            <label for="career1">1</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="career2" name="career_growth" value="2">
+                            <label for="career2">2</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="career3" name="career_growth" value="3">
+                            <label for="career3">3</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="career4" name="career_growth" value="4">
+                            <label for="career4">4</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="career5" name="career_growth" value="5">
+                            <label for="career5">5</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="career6" name="career_growth" value="6">
+                            <label for="career6">6</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="career7" name="career_growth" value="7">
+                            <label for="career7">7</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="career8" name="career_growth" value="8">
+                            <label for="career8">8</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="career9" name="career_growth" value="9">
+                            <label for="career9">9</label>
+                        </div>
+                        <div class="rating-item">
+                            <input type="radio" id="career10" name="career_growth" value="10">
+                            <label for="career10">10</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Секция 5: Дополнительные вопросы -->
+            <div class="section">
+                <h2 class="section-title">💭 Дополнительные вопросы</h2>
+                
+                <div class="form-group">
+                    <label for="recommend">Порекомендовали бы вы работу в нашей компании друзьям?</label>
+                    <div class="radio-group">
+                        <label class="radio-item">
+                            <input type="radio" name="recommend" value="Да, обязательно">
+                            Да, обязательно
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="recommend" value="Возможно">
+                            Возможно
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="recommend" value="Скорее нет">
+                            Скорее нет
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="recommend" value="Нет">
+                            Нет
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="suggestions">Ваши предложения и пожелания:</label>
+                    <textarea id="suggestions" name="suggestions" placeholder="Поделитесь своими идеями..."></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Отправить ответы</button>
+        </form>
     </div>
-    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-  </div>
 
-  <form id="surveyForm" novalidate>
-
-    <!-- ШАГ 1: О СЕБЕ -->
-    <div class="step active" data-step="1">
-      <h2 class="step-title">Немного о вас</h2>
-      <p class="step-subtitle">Эти данные помогут нам сегментировать ответы.</p>
-
-      <div class="row">
-        <div class="field">
-          <label for="department" class="required">Подразделение</label>
-          <select id="department" required>
-            <option value="">Выберите...</option>
-            <option>Разработка / IT</option>
-            <option>Продажи</option>
-            <option>Маркетинг</option>
-            <option>HR</option>
-            <option>Финансы / Бухгалтерия</option>
-            <option>Продукт</option>
-            <option>Поддержка клиентов</option>
-            <option>Операции / Логистика</option>
-            <option>Руководство</option>
-            <option>Другое</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="position" class="required">Уровень должности</label>
-          <select id="position" required>
-            <option value="">Выберите...</option>
-            <option>Специалист</option>
-            <option>Ведущий специалист</option>
-            <option>Руководитель группы / Тимлид</option>
-            <option>Руководитель отдела</option>
-            <option>Директор / Топ-менеджмент</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="field">
-          <label for="tenure" class="required">Стаж в компании</label>
-          <select id="tenure" required>
-            <option value="">Выберите...</option>
-            <option>Менее 6 месяцев</option>
-            <option>6 месяцев – 1 год</option>
-            <option>1 – 3 года</option>
-            <option>3 – 5 лет</option>
-            <option>Более 5 лет</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="age">Возрастная группа</label>
-          <select id="age">
-            <option value="">Не хочу указывать</option>
-            <option>До 25</option>
-            <option>25 – 34</option>
-            <option>35 – 44</option>
-            <option>45 – 54</option>
-            <option>55+</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="label required">Формат работы</div>
-        <div class="radio-group">
-          <label class="option"><input type="radio" name="workFormat" value="Офис" required><span class="option-text">Полностью в офисе</span></label>
-          <label class="option"><input type="radio" name="workFormat" value="Гибрид"><span class="option-text">Гибридный формат</span></label>
-          <label class="option"><input type="radio" name="workFormat" value="Удалёнка"><span class="option-text">Полностью удалённо</span></label>
-        </div>
-      </div>
-    </div>
-
-    <!-- ШАГ 2: ЧТО НРАВИТСЯ -->
-    <div class="step" data-step="2">
-      <h2 class="step-title">Что вам нравится в компании</h2>
-      <p class="step-subtitle">Отметьте всё, что подходит. Можно выбрать несколько пунктов.</p>
-
-      <div class="field">
-        <div class="label required">Что вас радует больше всего?</div>
-        <div class="checkbox-group grid-2">
-          <label class="option"><input type="checkbox" name="likes" value="Коллектив"><span class="option-text">Коллектив и атмосфера</span></label>
-          <label class="option"><input type="checkbox" name="likes" value="Задачи"><span class="option-text">Интересные задачи</span></label>
-          <label class="option"><input type="checkbox" name="likes" value="Зарплата"><span class="option-text">Уровень оплаты труда</span></label>
-          <label class="option"><input type="checkbox" name="likes" value="Бенефиты"><span class="option-text">Соцпакет и бенефиты</span></label>
-          <label class="option"><input type="checkbox" name="likes" value="Развитие"><span class="option-text">Возможности для развития</span></label>
-          <label class="option"><input type="checkbox" name="likes" value="Руководство"><span class="option-text">Руководство и менеджмент</span></label>
-          <label class="option"><input type="checkbox" name="likes" value="Баланс"><span class="option-text">Баланс работы и жизни</span></label>
-          <label class="option"><input type="checkbox" name="likes" value="Миссия"><span class="option-text">Миссия и ценности компании</span></label>
-          <label class="option"><input type="checkbox" name="likes" value="Офис"><span class="option-text">Офис / условия работы</span></label>
-          <label class="option"><input type="checkbox" name="likes" value="Процессы"><span class="option-text">Прозрачные процессы</span></label>
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="label">Расскажите подробнее — что для вас самое ценное?</div>
-        <textarea name="likesDetail" placeholder="Например: «Нравится, что команда всегда поддерживает...»"></textarea>
-      </div>
-    </div>
-
-    <!-- ШАГ 3: ЧТО УЛУЧШИТЬ -->
-    <div class="step" data-step="3">
-      <h2 class="step-title">Что стоит улучшить</h2>
-      <p class="step-subtitle">Отметьте зоны, которые, по вашему мнению, требуют внимания.</p>
-
-      <div class="field">
-        <div class="label required">На чём стоит сосредоточиться?</div>
-        <div class="checkbox-group grid-2">
-          <label class="option"><input type="checkbox" name="improve" value="Зарплата"><span class="option-text">Пересмотр зарплат / бонусов</span></label>
-          <label class="option"><input type="checkbox" name="improve" value="Карьера"><span class="option-text">Карьерный рост</span></label>
-          <label class="option"><input type="checkbox" name="improve" value="Обучение"><span class="option-text">Обучение и развитие</span></label>
-          <label class="option"><input type="checkbox" name="improve" value="Коммуникация"><span class="option-text">Внутренние коммуникации</span></label>
-          <label class="option"><input type="checkbox" name="improve" value="Процессы"><span class="option-text">Бизнес-процессы</span></label>
-          <label class="option"><input type="checkbox" name="improve" value="Обратная связь"><span class="option-text">Культура обратной связи</span></label>
-          <label class="option"><input type="checkbox" name="improve" value="Нагрузка"><span class="option-text">Распределение нагрузки</span></label>
-          <label class="option"><input type="checkbox" name="improve" value="Инструменты"><span class="option-text">Инструменты и ПО</span></label>
-          <label class="option"><input type="checkbox" name="improve" value="Мероприятия"><span class="option-text">Корпоративные мероприятия</span></label>
-          <label class="option"><input type="checkbox" name="improve" value="Офис"><span class="option-text">Офис / удалённая работа</span></label>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="improvePriority">Если бы вы могли изменить одну вещь — что бы это было?</label>
-        <textarea id="improvePriority" name="improvePriority" placeholder="Опишите одну ключевую идею..."></textarea>
-      </div>
-
-      <div class="field">
-        <div class="label required">Насколько вы удовлетворены работой в компании в целом?</div>
-        <div class="scale" id="satisfactionScale">
-          <button type="button" class="scale-btn" data-value="1">1</button>
-          <button type="button" class="scale-btn" data-value="2">2</button>
-          <button type="button" class="scale-btn" data-value="3">3</button>
-          <button type="button" class="scale-btn" data-value="4">4</button>
-          <button type="button" class="scale-btn" data-value="5">5</button>
-          <button type="button" class="scale-btn" data-value="6">6</button>
-          <button type="button" class="scale-btn" data-value="7">7</button>
-          <button type="button" class="scale-btn" data-value="8">8</button>
-          <button type="button" class="scale-btn" data-value="9">9</button>
-          <button type="button" class="scale-btn" data-value="10">10</button>
-        </div>
-        <div class="scale-labels">
-          <span>Совсем не удовлетворён</span>
-          <span>Полностью удовлетворён</span>
-        </div>
-        <input type="hidden" name="satisfaction" id="satisfaction" required>
-        <div class="error-msg" id="errSatisfaction">Пожалуйста, выберите оценку</div>
-      </div>
-    </div>
-
-    <!-- ШАГ 4: eNPS И ОТКРЫТЫЕ ВОПРОСЫ -->
-    <div class="step" data-step="4">
-      <h2 class="step-title">Последние вопросы</h2>
-      <p class="step-subtitle">Ваше честное мнение — самое ценное.</p>
-
-      <div class="field">
-        <div class="label required">С какой вероятностью вы порекомендуете компанию другу как работодателя? (0–10)</div>
-        <div class="scale" id="npsScale">
-          <button type="button" class="scale-btn" data-value="0">0</button>
-          <button type="button" class="scale-btn" data-value="1">1</button>
-          <button type="button" class="scale-btn" data-value="2">2</button>
-          <button type="button" class="scale-btn" data-value="3">3</button>
-          <button type="button" class="scale-btn" data-value="4">4</button>
-          <button type="button" class="scale-btn" data-value="5">5</button>
-          <button type="button" class="scale-btn" data-value="6">6</button>
-          <button type="button" class="scale-btn" data-value="7">7</button>
-          <button type="button" class="scale-btn" data-value="8">8</button>
-          <button type="button" class="scale-btn" data-value="9">9</button>
-          <button type="button" class="scale-btn" data-value="10">10</button>
-        </div>
-        <div class="scale-labels">
-          <span>Точно не порекомендую</span>
-          <span>Обязательно порекомендую</span>
-        </div>
-        <input type="hidden" name="nps" id="nps" required>
-        <div class="error-msg" id="errNps">Пожалуйста, выберите оценку</div>
-      </div>
-
-      <div class="field">
-        <label for="whyNps">Почему вы поставили такую оценку?</label>
-        <textarea id="whyNps" name="whyNps" placeholder="Коротко объясните свою оценку..."></textarea>
-      </div>
-
-      <div class="field">
-        <label for="suggestions">Ваши предложения и идеи</label>
-        <textarea id="suggestions" name="suggestions" placeholder="Что бы вы добавили или изменили в компании?"></textarea>
-      </div>
-
-      <div class="field">
-        <label for="contact">Если хотите, чтобы HR связался с вами (необязательно)</label>
-        <input type="text" id="contact" name="contact" placeholder="Email или имя">
-      </div>
-    </div>
-
-    <!-- ЭКРАН БЛАГОДАРНОСТИ -->
-    <div class="step" data-step="thanks">
-      <div class="thank-you">
-        <div class="thank-you-icon">✓</div>
-        <h2>Спасибо за ваши ответы!</h2>
-        <p>Ваше мнение поможет нам стать лучше. Результаты будут обработаны и учтены.</p>
-        <div class="result-preview" id="resultPreview"></div>
-      </div>
-    </div>
-
-  </form>
-
-  <div class="actions" id="actions">
-    <button type="button" class="btn btn-secondary" id="prevBtn" style="visibility:hidden">← Назад</button>
-    <button type="button" class="btn btn-primary" id="nextBtn">Далее →</button>
-  </div>
-</div>
-
-<script>
-  const totalSteps = 4;
-  let currentStep = 1;
-
-  const steps = document.querySelectorAll('.step');
-  const prevBtn = document.getElementById('prevBtn');
-  const nextBtn = document.getElementById('nextBtn');
-  const progressFill = document.getElementById('progressFill');
-  const stepLabel = document.getElementById('stepLabel');
-  const percentLabel = document.getElementById('percentLabel');
-  const actions = document.getElementById('actions');
-
-  // Подсветка выбранных опций
-  document.querySelectorAll('.option input').forEach(input => {
-    input.addEventListener('change', () => {
-      const parent = input.closest('.option');
-      if (input.type === 'radio') {
-        document.querySelectorAll(`input[name="${input.name}"]`).forEach(r => r.closest('.option').classList.remove('selected'));
-      }
-      parent.classList.toggle('selected', input.checked);
-    });
-  });
-
-  // Шкалы
-  function setupScale(containerId, hiddenId) {
-    const container = document.getElementById(containerId);
-    const hidden = document.getElementById(hiddenId);
-    container.querySelectorAll('.scale-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        container.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        hidden.value = btn.dataset.value;
-      });
-    });
-  }
-  setupScale('satisfactionScale', 'satisfaction');
-  setupScale('npsScale', 'nps');
-
-  function updateUI() {
-    steps.forEach(s => s.classList.remove('active'));
-    const target = currentStep <= totalSteps ? currentStep : 'thanks';
-    document.querySelector(`.step[data-step="${target}"]`).classList.add('active');
-
-    if (currentStep <= totalSteps) {
-      const percent = Math.round((currentStep / totalSteps) * 100);
-      progressFill.style.width = percent + '%';
-      stepLabel.textContent = `Шаг ${currentStep} из ${totalSteps}`;
-      percentLabel.textContent = percent + '%';
-      actions.style.display = 'flex';
-      prevBtn.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
-      nextBtn.textContent = currentStep === totalSteps ? 'Отправить ✓' : 'Далее →';
-    } else {
-      progressFill.style.width = '100%';
-      stepLabel.textContent = 'Готово';
-      percentLabel.textContent = '100%';
-      actions.style.display = 'none';
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function showError(id, show) {
-    const el = document.getElementById(id);
-    if (el) el.classList.toggle('show', show);
-  }
-
-  function validateStep(step) {
-    if (step === 1) {
-      const required = ['department', 'position', 'tenure'];
-      let ok = true;
-      required.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el.value) { el.style.borderColor = 'var(--error)'; ok = false; }
-        else el.style.borderColor = '';
-      });
-      if (!document.querySelector('input[name="workFormat"]:checked')) {
-        ok = false;
-      }
-      return ok;
-    }
-    if (step === 2) {
-      return document.querySelectorAll('input[name="likes"]:checked').length > 0;
-    }
-    if (step === 3) {
-      const hasImprove = document.querySelectorAll('input[name="improve"]:checked').length > 0;
-      const hasSat = document.getElementById('satisfaction').value !== '';
-      showError('errSatisfaction', !hasSat);
-      return hasImprove && hasSat;
-    }
-    if (step === 4) {
-      const hasNps = document.getElementById('nps').value !== '';
-      showError('errNps', !hasNps);
-      return hasNps;
-    }
-    return true;
-  }
-
-  function collectData() {
-    const form = document.getElementById('surveyForm');
-    const data = {
-      submittedAt: new Date().toISOString(),
-      department: form.department.value,
-      position: form.position.value,
-      tenure: form.tenure.value,
-      age: form.age.value || null,
-      workFormat: (document.querySelector('input[name="workFormat"]:checked') || {}).value || null,
-      likes: [...document.querySelectorAll('input[name="likes"]:checked')].map(i => i.value),
-      likesDetail: form.likesDetail.value.trim() || null,
-      improve: [...document.querySelectorAll('input[name="improve"]:checked')].map(i => i.value),
-      improvePriority: form.improvePriority.value.trim() || null,
-      satisfaction: parseInt(form.satisfaction.value),
-      nps: parseInt(form.nps.value),
-      npsCategory: null,
-      whyNps: form.whyNps.value.trim() || null,
-      suggestions: form.suggestions.value.trim() || null,
-      contact: form.contact.value.trim() || null
-    };
-    const nps = data.nps;
-    data.npsCategory = nps >= 9 ? 'promoter' : nps >= 7 ? 'passive' : 'detractor';
-    return data;
-  }
-
-  nextBtn.addEventListener('click', async () => {
-    if (!validateStep(currentStep)) {
-      nextBtn.animate([
-        { transform: 'translateX(0)' },
-        { transform: 'translateX(-6px)' },
-        { transform: 'translateX(6px)' },
-        { transform: 'translateX(0)' }
-      ], { duration: 300 });
-      return;
-    }
-
-    if (currentStep < totalSteps) {
-      currentStep++;
-      updateUI();
-    } else {
-      // Отправка
-      const data = collectData();
-      nextBtn.disabled = true;
-      nextBtn.textContent = 'Отправка...';
-
-      try {
-        // TODO: замените на реальный endpoint
-        // await fetch('/api/survey', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
-        await new Promise(r => setTimeout(r, 600)); // имитация запроса
-
-        document.getElementById('resultPreview').textContent = JSON.stringify(data, null, 2);
-        currentStep = 'thanks';
-        updateUI();
-      } catch (e) {
-        alert('Ошибка отправки. Попробуйте ещё раз.');
-        nextBtn.disabled = false;
-        nextBtn.textContent = 'Отправить ✓';
-      }
-    }
-  });
-
-  prevBtn.addEventListener('click', () => {
-    if (currentStep > 1) {
-      currentStep--;
-      updateUI();
-    }
-  });
-
-  updateUI();
-</script>
-
+    <script>
+        document.getElementById('surveyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Сбор данных формы
+            const formData = new FormData(this);
+            
+            // Сбор чекбоксов "Что нравится"
+            const likes = [];
+            document.querySelectorAll('input[name="likes"]:checked').forEach(cb => {
+                likes.push(cb.value);
+            });
+            
+            // Сбор чекбоксов "Что улучшить"
+            const improvements = [];
+            document.querySelectorAll('input[name="improvements"]:checked').forEach(cb => {
+                improvements.push(cb.value);
+            });
+            
+            // Формирование текста письма
+            let emailBody = `ОПРОС СОТРУДНИКОВ\n`;
+            emailBody += `==================\n\n`;
+            
+            emailBody += `ИНФОРМАЦИЯ О СОТРУДНИКЕ:\n`;
+            emailBody += `Имя: ${formData.get('name')}\n`;
+            emailBody += `Отдел: ${formData.get('department')}\n`;
+            emailBody += `Должность: ${formData.get('position')}\n`;
+            emailBody += `Стаж: ${formData.get('experience')}\n\n`;
+            
+            emailBody += `ЧТО НРАВИТСЯ В КОМПАНИИ:\n`;
+            emailBody += likes.length > 0 ? likes.join(', ') : 'Не указано';
+            emailBody += `\n`;
+            emailBody += `Дополнительно: ${formData.get('likes_other') || 'Не указано'}\n\n`;
+            
+            emailBody += `ЧТО НУЖНО УЛУЧШИТЬ:\n`;
+            emailBody += improvements.length > 0 ? improvements.join(', ') : 'Не указано';
+            emailBody += `\n`;
+            emailBody += `Подробности: ${formData.get('improvements_detail') || 'Не указано'}\n\n`;
+            
+            emailBody += `ОЦЕНКИ (1-10):\n`;
+            emailBody += `Удовлетворенность работой: ${formData.get('job_satisfaction') || 'Не указано'}\n`;
+            emailBody += `Баланс работы и личной жизни: ${formData.get('work_life_balance') || 'Не указано'}\n`;
+            emailBody += `Возможности карьерного роста: ${formData.get('career_growth') || 'Не указано'}\n\n`;
+            
+            emailBody += `ДОПОЛНИТЕЛЬНЫЕ ВОПРОСЫ:\n`;
+            emailBody += `Рекомендация компании: ${formData.get('recommend') || 'Не указано'}\n`;
+            emailBody += `Предложения: ${formData.get('suggestions') || 'Не указано'}\n\n`;
+            
+            emailBody += `==================\n`;
+            emailBody += `Дата заполнения: ${new Date().toLocaleString('ru-RU')}`;
+            
+            // Формирование mailto ссылки
+            const subject = encodeURIComponent('Результаты опроса сотрудника - ' + formData.get('name'));
+            const body = encodeURIComponent(emailBody);
+            const mailtoLink = `mailto:borman_010370@mail.ru?subject=${subject}&body=${body}`;
+            
+            // Открытие почтового клиента
+            window.location.href = mailtoLink;
+            
+            // Уведомление пользователю
+            setTimeout(() => {
+                alert('Спасибо за участие в опросе!\n\nВаш почтовый клиент должен был открыться с готовым письмом. Пожалуйста, отправьте его.');
+            }, 500);
+        });
+    </script>
 </body>
 </html>
